@@ -6,8 +6,9 @@
 
 [node name="Main" type="Node3D" unique_id=271525979]
 script = ExtResource("1_o5qli")
+initial_density = 0.5
 birth_rules = Array[int]([4])
-selected_shape = 4
+selected_shape = 1
 selected_color = 10
 
 [node name="Cells" type="Node3D" parent="." unique_id=512081995]
@@ -36,4 +37,50 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
+[node name="PanelContainer" type="PanelContainer" parent="CanvasLayer/UI" unique_id=504537912]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/UI/PanelContainer" unique_id=1895637180]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/UI/PanelContainer/MarginContainer" unique_id=824270021]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1325248008]
+layout_mode = 2
+text = "3D Game of Life by ME and ChatGPT"
+
+[node name="GenerationLabel" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=931740720]
+layout_mode = 2
+text = "Generation:"
+
+[node name="PopulationLaboel" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=464185884]
+layout_mode = 2
+text = "Population: "
+
+[node name="HSeparator" type="HSeparator" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=703826444]
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=2121895924]
+layout_mode = 2
+text = "Start"
+
+[node name="PauseButton" type="Button" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1676125788]
+layout_mode = 2
+text = "Pause"
+
+[node name="StepButton" type="Button" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1316615827]
+layout_mode = 2
+text = "Next Generation"
+
+[node name="ResetButton" type="Button" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=2139380163]
+layout_mode = 2
+text = "Reset"
+
 [connection signal="timeout" from="SimulationTimer" to="." method="_on_simulation_timer_timeout"]
+[connection signal="pressed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/PauseButton" to="." method="_on_pause_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/StepButton" to="." method="_on_step_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/ResetButton" to="." method="_on_reset_button_pressed"]

@@ -64,7 +64,7 @@ func _ready() -> void:
 	### advance_generation()
 	### print("generation: ", generation)
 	###print("New population: ", living_cells.size())
-	$SimulationTimer.start()
+	## moved to button $SimulationTimer.start()
 	
 
 
@@ -202,3 +202,26 @@ func setup_materials() -> void:
 		material.albedo_color = CELL_COLORS[color]
 		cell_material[color] = material
 	
+
+
+func _on_start_button_pressed() -> void:
+	$SimulationTimer.start()
+
+
+func _on_pause_button_pressed() -> void:
+	$SimulationTimer.stop()
+	
+
+
+
+func _on_step_button_pressed() -> void:
+	$SimulationTimer.stop()
+	advance_generation()
+	display_grid()
+
+
+func _on_reset_button_pressed() -> void:
+	$SimulationTimer.stop()
+	generation = 0
+	randomise_grid()
+	display_grid()
