@@ -23,8 +23,13 @@ const CELL_COLORS = {
 }
 
 ### Visual rules for shapes
-enum CellType {CUBE, SPHERE, PYRAMID, CYLINDER}
-enum CellColor {BLUE, RED, YELLOW, GREEN, PURPLE, ORANGE, BROWN, BLACK, WHITE, PINK}
+enum CellType {CUBE, SPHERE, PYRAMID, CYLINDER, RANDOM}
+enum CellColor {BLUE, RED, YELLOW, GREEN, PURPLE, ORANGE, BROWN, BLACK, WHITE, PINK, RANDOM}
+
+## choose the shape and color
+@export var selected_shape: CellType = CellType.CUBE
+@export var selected_color: CellColor = CellColor.BLUE
+
 
 ### Varibles for building cells and keeping them in the dictionary
 var living_cells: Dictionary = {}
@@ -40,13 +45,17 @@ var sphere_mesh = SphereMesh.new()
 var pyramid_mesh: CylinderMesh = CylinderMesh.new()
 var cylinder_mesh:CylinderMesh = CylinderMesh.new()
 
-var cell_material: StandardMaterial3D = StandardMaterial3D.new()
+var cell_material: Dictionary = {}
+
+### material dictionary
+
 
 @onready var cells_container: Node3D = $Cells 
 
 
 func _ready() -> void:
 	setup_meshes()
+	setup_materials()
 	randomise_grid()
 	## debug: print("living cells: ", living_cells.size())
 	display_grid()
@@ -65,31 +74,14 @@ func _ready() -> void:
 func randomise_grid() -> void:
 	living_cells.clear()
 	
-	
 	for x in range(grid_size.x):
 		for y in range(grid_size.y):
 			for z in range(grid_size.z):
 				var coordinate = Vector3i(x,y,z)
 				
 				if randf() < initial_density:
-					living_cells[coordinate] = {
-						"type": CellType.CUBE,
-						"color": CellColor.BLUE
-						}
-						
-func spawn_test_cells() -> void:
-	for coordinate in living_cells:
-		var cell_data = living_cells[coordinate]
-		var cell = CELL_SCENE.instantiate()
-		
-		cells_container.add_child(cell)
-		
-		cell.position = Vector3(coordinate) * cell_spacing
-		
-		cell.set_appearance(
-			get_cell_mesh(cell_data["type"]),
-			cell_material
-			)
+					living_cells[coordinate] = create_cell_data()
+					
 		
 
 func setup_meshes() -> void:
@@ -109,7 +101,7 @@ func setup_meshes() -> void:
 	cylinder_mesh.bottom_radius = mesh_size / 2
 	cylinder_mesh.height = mesh_size
 	
-	cell_material.albedo_color = CELL_COLORS[CellColor.BLUE]
+	
 func get_cell_mesh(cell_type :int) -> Mesh:
 	match cell_type:
 		CellType.CUBE:
@@ -136,7 +128,7 @@ func display_grid() -> void:
 		cell.position = Vector3(coordinate) * cell_spacing - offset
 		cell.set_appearance(
 			get_cell_mesh(cell_data["type"]),
-			cell_material
+			cell_material[cell_data["color"]]
 		)
 		
 ### create the Moore Neighbourhood by using three plains to find neighbours
@@ -170,10 +162,8 @@ func advance_generation() -> void:
 						
 				else:
 					if neighbours in birth_rules:
-						next_generation[coordinate] = {
-							"type": CellType.CUBE,
-							"color": CellColor.BLUE
-						}
+						next_generation[coordinate] = create_cell_data()
+						
 	living_cells = next_generation
 	generation += 1
 func clear_visual_grid() -> void:
@@ -187,4 +177,28 @@ func _on_simulation_timer_timeout() -> void:
 	display_grid()
 	print("Generation: ", generation,
 	" Population: ", living_cells.size())
+	
+### color and shape options for the shapes
+
+func create_cell_data() -> Dictionary:
+	var shape: int = selected_shape
+	var color: int = selected_color
+	
+	if selected_shape == CellType.RANDOM:
+		shape = randi_range(0, CellType.RANDOM - 1)
+		
+	if selected_color == CellColor.RANDOM:
+		color = randi_range(0, CellColor.RANDOM -1)
+		
+	return {
+		"type": shape,
+		"color": color
+	}
+	
+### set colors
+func setup_materials() -> void:
+	for color in CELL_COLORS:
+		var material = StandardMaterial3D.new()
+		material.albedo_color = CELL_COLORS[color]
+		cell_material[color] = material
 	

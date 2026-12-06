@@ -7,6 +7,8 @@
 [node name="Main" type="Node3D" unique_id=271525979]
 script = ExtResource("1_o5qli")
 birth_rules = Array[int]([4])
+selected_shape = 4
+selected_color = 10
 
 [node name="Cells" type="Node3D" parent="." unique_id=512081995]
 
