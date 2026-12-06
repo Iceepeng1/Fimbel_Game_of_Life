@@ -1,0 +1,190 @@
+extends Node3D
+### variables to create the grid 
+@export var grid_size: Vector3i = Vector3i(10, 10, 10)
+@export var cell_spacing: float = 1.0
+@export_range(0.0, 1.0) var initial_density: float = 0.2
+
+### Variables for the birth and survivial rules
+@export var birth_rules: Array[int] = [5]
+@export var survival_rules: Array[int] = [4,5]
+
+### Dictionary for cell colours to implement color survival rules.
+const CELL_COLORS = {
+	CellColor.BLUE: Color.BLUE,
+	CellColor.RED: Color.RED,
+	CellColor.YELLOW: Color.YELLOW,
+	CellColor.GREEN: Color.GREEN,
+	CellColor.PURPLE: Color.PURPLE,
+	CellColor.ORANGE: Color.ORANGE,
+	CellColor.BROWN: Color.BROWN,
+	CellColor.BLACK: Color.BLACK,
+	CellColor.WHITE: Color.WHITE,
+	CellColor.PINK: Color.PINK
+}
+
+### Visual rules for shapes
+enum CellType {CUBE, SPHERE, PYRAMID, CYLINDER}
+enum CellColor {BLUE, RED, YELLOW, GREEN, PURPLE, ORANGE, BROWN, BLACK, WHITE, PINK}
+
+### Varibles for building cells and keeping them in the dictionary
+var living_cells: Dictionary = {}
+var generation: int = 0
+
+### Add the cell
+const CELL_SCENE = preload("res://scenes/cell.tscn")
+# Called when the node enters the scene tree for the first time.
+
+### shared visual resouces
+var cube_mesh: BoxMesh = BoxMesh.new()
+var sphere_mesh = SphereMesh.new()
+var pyramid_mesh: CylinderMesh = CylinderMesh.new()
+var cylinder_mesh:CylinderMesh = CylinderMesh.new()
+
+var cell_material: StandardMaterial3D = StandardMaterial3D.new()
+
+@onready var cells_container: Node3D = $Cells 
+
+
+func _ready() -> void:
+	setup_meshes()
+	randomise_grid()
+	## debug: print("living cells: ", living_cells.size())
+	display_grid()
+	## debug: print("Neighbour count: ", count_neighbours(Vector3i(5, 5, 5)))
+	### testing
+	### advance_generation()
+	### print("generation: ", generation)
+	###print("New population: ", living_cells.size())
+	$SimulationTimer.start()
+	
+
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+## deleted processfunction because was not being used
+	
+func randomise_grid() -> void:
+	living_cells.clear()
+	
+	
+	for x in range(grid_size.x):
+		for y in range(grid_size.y):
+			for z in range(grid_size.z):
+				var coordinate = Vector3i(x,y,z)
+				
+				if randf() < initial_density:
+					living_cells[coordinate] = {
+						"type": CellType.CUBE,
+						"color": CellColor.BLUE
+						}
+						
+func spawn_test_cells() -> void:
+	for coordinate in living_cells:
+		var cell_data = living_cells[coordinate]
+		var cell = CELL_SCENE.instantiate()
+		
+		cells_container.add_child(cell)
+		
+		cell.position = Vector3(coordinate) * cell_spacing
+		
+		cell.set_appearance(
+			get_cell_mesh(cell_data["type"]),
+			cell_material
+			)
+		
+
+func setup_meshes() -> void:
+	var mesh_size = cell_spacing * 0.85
+	
+	cube_mesh.size = Vector3.ONE * mesh_size
+	
+	sphere_mesh.radius = mesh_size/2
+	sphere_mesh.height = mesh_size
+	
+	pyramid_mesh.top_radius = 0.0
+	pyramid_mesh.bottom_radius = mesh_size / 2
+	pyramid_mesh.height = mesh_size
+	pyramid_mesh.radial_segments = 4
+	
+	cylinder_mesh.top_radius = mesh_size / 2
+	cylinder_mesh.bottom_radius = mesh_size / 2
+	cylinder_mesh.height = mesh_size
+	
+	cell_material.albedo_color = CELL_COLORS[CellColor.BLUE]
+func get_cell_mesh(cell_type :int) -> Mesh:
+	match cell_type:
+		CellType.CUBE:
+			return cube_mesh
+		CellType.SPHERE:
+			return sphere_mesh
+		CellType.PYRAMID:
+			return pyramid_mesh
+		CellType.CYLINDER:
+			return cylinder_mesh
+		_:
+			return cube_mesh
+func display_grid() -> void:
+	clear_visual_grid()
+	
+	var offset = (Vector3(grid_size) - Vector3.ONE) * cell_spacing / 2.0
+	
+	for coordinate in living_cells:
+		var cell_data = living_cells[coordinate]
+		var cell = CELL_SCENE.instantiate()
+		
+		cells_container.add_child(cell)
+		
+		cell.position = Vector3(coordinate) * cell_spacing - offset
+		cell.set_appearance(
+			get_cell_mesh(cell_data["type"]),
+			cell_material
+		)
+		
+### create the Moore Neighbourhood by using three plains to find neighbours
+func count_neighbours(coordinate: Vector3i) -> int:
+	var count: int = 0
+	
+	for x in range (-1,2):
+		for y in range (-1, 2):
+			for z in range (-1,2):
+				if x == 0 and y == 0 and z == 0:
+					continue
+				var neighbour = coordinate + Vector3i(x, y, z)
+				
+				if living_cells.has(neighbour):
+					count += 1
+	return count 	
+	
+### Evaluate neighbors to spawn next set of cells
+func advance_generation() -> void:
+	var next_generation: Dictionary = {}
+	
+	for x in range(grid_size.x):
+		for y in range(grid_size.y):
+			for z in range(grid_size.z):
+				var coordinate = Vector3i(x, y, z)
+				var neighbours = count_neighbours(coordinate)
+				
+				if living_cells.has(coordinate):
+					if neighbours in survival_rules:
+						next_generation[coordinate] = living_cells[coordinate]
+						
+				else:
+					if neighbours in birth_rules:
+						next_generation[coordinate] = {
+							"type": CellType.CUBE,
+							"color": CellColor.BLUE
+						}
+	living_cells = next_generation
+	generation += 1
+func clear_visual_grid() -> void:
+	for cell in cells_container.get_children():
+		cells_container.remove_child(cell)
+		cell.queue_free()
+
+
+func _on_simulation_timer_timeout() -> void:
+	advance_generation()
+	display_grid()
+	print("Generation: ", generation,
+	" Population: ", living_cells.size())
+	

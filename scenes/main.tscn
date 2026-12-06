@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://depcrcrvlt0uc"]
+
+[ext_resource type="Script" uid="uid://b304c8cnbgfkn" path="res://scripts/main.gd" id="1_o5qli"]
+
+[sub_resource type="Environment" id="Environment_vy04o"]
+
+[node name="Main" type="Node3D" unique_id=271525979]
+script = ExtResource("1_o5qli")
+birth_rules = Array[int]([4])
+
+[node name="Cells" type="Node3D" parent="." unique_id=512081995]
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=1078130516]
+transform = Transform3D(0.81915206, -0.24240388, 0.5198368, 0, 0.90630776, 0.42261827, -0.57357645, -0.34618863, 0.74240386, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=298108028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 22)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1965284460]
+transform = Transform3D(0.8660254, 0.35355338, -0.35355338, 0, 0.70710677, 0.70710677, 0.5, -0.6123724, 0.6123724, 0, 0, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=846452671]
+environment = SubResource("Environment_vy04o")
+
+[node name="SimulationTimer" type="Timer" parent="." unique_id=1603214130]
+wait_time = 0.5
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1793110876]
+
+[node name="UI" type="Control" parent="CanvasLayer" unique_id=1607728877]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[connection signal="timeout" from="SimulationTimer" to="." method="_on_simulation_timer_timeout"]
