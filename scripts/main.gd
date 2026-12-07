@@ -10,22 +10,29 @@ extends Node3D
 
 ### Dictionary for cell colours to implement color survival rules.
 const CELL_COLORS = {
-	CellColor.BLUE: Color.BLUE,
-	CellColor.RED: Color.RED,
-	CellColor.YELLOW: Color.YELLOW,
-	CellColor.GREEN: Color.GREEN,
-	CellColor.PURPLE: Color.PURPLE,
-	CellColor.ORANGE: Color.ORANGE,
-	CellColor.BROWN: Color.BROWN,
-	CellColor.BLACK: Color.BLACK,
-	CellColor.WHITE: Color.WHITE,
-	CellColor.PINK: Color.PINK,
-	CellColor.RED_ORANGE: Color("#FF4500"),
-CellColor.YELLOW_ORANGE: Color("#FFAE00"),
-CellColor.YELLOW_GREEN: Color("#9ACD32"),
-CellColor.BLUE_GREEN: Color("#009C95"),
-CellColor.BLUE_PURPLE: Color("#6542B5"),
-CellColor.RED_PURPLE: Color("#C71585"),
+	# Primary colours
+	CellColor.RED: Color("#FF0000"),
+	CellColor.YELLOW: Color("#FFFF00"),
+	CellColor.BLUE: Color("#0000FF"),
+
+	# Secondary colours
+	CellColor.ORANGE: Color("c95002ff"),
+	CellColor.GREEN: Color("#008000"),
+	CellColor.PURPLE: Color("#800080"),
+
+	# Tertiary colours
+	CellColor.RED_ORANGE: Color("ff430fff"),
+	CellColor.YELLOW_ORANGE: Color("f1782cff"),
+	CellColor.YELLOW_GREEN: Color("#80BF00"),
+	CellColor.BLUE_GREEN: Color("#008080"),
+	CellColor.BLUE_PURPLE: Color("#4000BF"),
+	CellColor.RED_PURPLE: Color("#BF0040"),
+
+	# Additional colours
+	CellColor.BROWN: Color("#79502F"),
+	CellColor.BLACK: Color("#000000"),
+	CellColor.WHITE: Color("#FFFFFF"),
+	CellColor.PINK: Color("#FF80BF")
 }
 
 ### Visual rules for shapes
