@@ -6,6 +6,8 @@ An interactive, procedurally generated 3D cellular automaton inspired by Conway'
 
 The simulation allows users to explore emergent behaviour in a three-dimensional environment by adjusting population density, simulation speed, cell geometry and colour.
 
+Play the game: https://iceepeng1.github.io/Fimbel_Game_of_Life/ 
+
 ## Features
 
 - Procedurally generated 3D cell population
