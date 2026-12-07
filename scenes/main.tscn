@@ -1,8 +1,12 @@
 [gd_scene format=3 uid="uid://depcrcrvlt0uc"]
 
 [ext_resource type="Script" uid="uid://b304c8cnbgfkn" path="res://scripts/main.gd" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://djxuqoq3wjhlx" path="res://scenes/orbit_camera.gd" id="2_0wfyh"]
 
 [sub_resource type="Environment" id="Environment_vy04o"]
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.35
 
 [node name="Main" type="Node3D" unique_id=271525979]
 script = ExtResource("1_o5qli")
@@ -15,13 +19,19 @@ selected_color = 10
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=1078130516]
 transform = Transform3D(0.81915206, -0.24240388, 0.5198368, 0, 0.90630776, 0.42261827, -0.57357645, -0.34618863, 0.74240386, 0, 0, 0)
+script = ExtResource("2_0wfyh")
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=298108028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 22)
 current = true
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1965284460]
+[node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=1965284460]
 transform = Transform3D(0.8660254, 0.35355338, -0.35355338, 0, 0.70710677, 0.70710677, 0.5, -0.6123724, 0.6123724, 0, 0, 0)
+shadow_enabled = true
+
+[node name="FillLight" type="DirectionalLight3D" parent="." unique_id=285647034]
+transform = Transform3D(-0.23514207, -0.16877928, -0.9571947, -1.7218925e-07, 0.98480767, -0.17364816, 0.971961, -0.040831823, -0.23156974, 0, 0, 0)
+light_energy = 0.4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=846452671]
 environment = SubResource("Environment_vy04o")
@@ -36,6 +46,7 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
+mouse_filter = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="CanvasLayer/UI" unique_id=504537912]
 layout_mode = 0
@@ -56,7 +67,7 @@ text = "3D Game of Life by ME and ChatGPT"
 layout_mode = 2
 text = "Generation:"
 
-[node name="PopulationLaboel" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=464185884]
+[node name="PopulationLabel" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=464185884]
 layout_mode = 2
 text = "Population: "
 
@@ -79,8 +90,54 @@ text = "Next Generation"
 layout_mode = 2
 text = "Reset"
 
+[node name="SettingsSeparator" type="HSeparator" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1218256290]
+layout_mode = 2
+
+[node name="SettingsTitle" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=734550360]
+layout_mode = 2
+text = "Simulation Settings"
+
+[node name="ShapeLabel" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1372245064]
+layout_mode = 2
+text = "Cell Shape"
+
+[node name="ShapeOption" type="OptionButton" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=896761242]
+layout_mode = 2
+
+[node name="ColorLabel" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1284333760]
+layout_mode = 2
+text = "Cell Color"
+
+[node name="ColorOption" type="OptionButton" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=744055719]
+layout_mode = 2
+
+[node name="DensityLabel" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1320318921]
+layout_mode = 2
+text = "Initial Density: 20%"
+
+[node name="DensitySlider" type="HSlider" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=254885468]
+layout_mode = 2
+max_value = 1.0
+step = 0.01
+value = 0.2
+
+[node name="SpeedLabel" type="Label" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1446390772]
+layout_mode = 2
+text = "Speed: 2 gen/s"
+
+[node name="SpeedSlider" type="HSlider" parent="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1374781176]
+layout_mode = 2
+min_value = 0.5
+max_value = 10.0
+step = 0.5
+value = 2.0
+
 [connection signal="timeout" from="SimulationTimer" to="." method="_on_simulation_timer_timeout"]
 [connection signal="pressed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/StartButton" to="." method="_on_start_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/PauseButton" to="." method="_on_pause_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/StepButton" to="." method="_on_step_button_pressed"]
 [connection signal="pressed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/ResetButton" to="." method="_on_reset_button_pressed"]
+[connection signal="item_selected" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/ShapeOption" to="." method="_on_shape_option_item_selected"]
+[connection signal="item_selected" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/ColorOption" to="." method="_on_color_option_item_selected"]
+[connection signal="value_changed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/DensitySlider" to="." method="_on_density_slider_value_changed"]
+[connection signal="value_changed" from="CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/SpeedSlider" to="." method="_on_speed_slider_value_changed"]

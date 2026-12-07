@@ -19,12 +19,36 @@ const CELL_COLORS = {
 	CellColor.BROWN: Color.BROWN,
 	CellColor.BLACK: Color.BLACK,
 	CellColor.WHITE: Color.WHITE,
-	CellColor.PINK: Color.PINK
+	CellColor.PINK: Color.PINK,
+	CellColor.RED_ORANGE: Color("#FF4500"),
+CellColor.YELLOW_ORANGE: Color("#FFAE00"),
+CellColor.YELLOW_GREEN: Color("#9ACD32"),
+CellColor.BLUE_GREEN: Color("#009C95"),
+CellColor.BLUE_PURPLE: Color("#6542B5"),
+CellColor.RED_PURPLE: Color("#C71585"),
 }
 
 ### Visual rules for shapes
 enum CellType {CUBE, SPHERE, PYRAMID, CYLINDER, RANDOM}
-enum CellColor {BLUE, RED, YELLOW, GREEN, PURPLE, ORANGE, BROWN, BLACK, WHITE, PINK, RANDOM}
+enum CellColor {
+	BLUE,
+	RED,
+	YELLOW,
+	GREEN,
+	PURPLE,
+	ORANGE,
+	RED_ORANGE,
+	YELLOW_ORANGE,
+	YELLOW_GREEN,
+	BLUE_GREEN,
+	BLUE_PURPLE,
+	RED_PURPLE,
+	BROWN,
+	BLACK,
+	WHITE,
+	PINK,
+	RANDOM
+}
 
 ## choose the shape and color
 @export var selected_shape: CellType = CellType.CUBE
@@ -51,11 +75,32 @@ var cell_material: Dictionary = {}
 
 
 @onready var cells_container: Node3D = $Cells 
+### let the labe update with the game for generation
+@onready var generation_label: Label = $CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/GenerationLabel
+### Population update label
+@onready var population_label: Label = $CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/PopulationLabel
 
+### populate the UI drop downs for color and shapes for cells
+
+@onready var shape_option: OptionButton = $CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/ShapeOption
+@onready var color_option: OptionButton = $CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/ColorOption
+
+### Connect settings sliders for population and speed
+
+@onready var density_label: Label = $CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/DensityLabel
+
+@onready var density_slider: HSlider = $CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/DensitySlider
+
+@onready var speed_label: Label = $CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/SpeedLabel
+
+@onready var speed_slider: HSlider = $CanvasLayer/UI/PanelContainer/MarginContainer/VBoxContainer/SpeedSlider
 
 func _ready() -> void:
 	setup_meshes()
 	setup_materials()
+	### set up UI options
+	setup_options()
+	setup_sliders()
 	randomise_grid()
 	## debug: print("living cells: ", living_cells.size())
 	display_grid()
@@ -65,8 +110,6 @@ func _ready() -> void:
 	### print("generation: ", generation)
 	###print("New population: ", living_cells.size())
 	## moved to button $SimulationTimer.start()
-	
-
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 ## deleted processfunction because was not being used
@@ -130,7 +173,7 @@ func display_grid() -> void:
 			get_cell_mesh(cell_data["type"]),
 			cell_material[cell_data["color"]]
 		)
-		
+	update_label()
 ### create the Moore Neighbourhood by using three plains to find neighbours
 func count_neighbours(coordinate: Vector3i) -> int:
 	var count: int = 0
@@ -225,3 +268,50 @@ func _on_reset_button_pressed() -> void:
 	generation = 0
 	randomise_grid()
 	display_grid()
+
+## Fucntions for labels
+func update_label() -> void:
+	generation_label.text = "Generation: " + str(generation)
+	population_label.text = "Population: " + str(living_cells.size())
+	
+### Function to populate the choices in color and shape for cells drop downs
+
+func setup_options() -> void:
+	shape_option.clear()
+	color_option.clear()
+	
+	for shape in CellType.keys():
+		shape_option.add_item(shape.capitalize(), CellType[shape])
+		
+	for color in CellColor.keys():
+		color_option.add_item(color.capitalize(), CellColor[color])
+		
+	shape_option.select(shape_option.get_item_index(selected_shape))
+	color_option.select(color_option.get_item_index(selected_color))
+
+
+func _on_shape_option_item_selected(index: int) -> void:
+	selected_shape = shape_option.get_item_id(index) as CellType
+
+
+func _on_color_option_item_selected(index: int) -> void:
+	selected_color = color_option.get_item_id(index) as CellColor
+
+
+func _on_density_slider_value_changed(value: float) -> void:
+	initial_density = value
+	density_label.text = "Initial Density: " + str(roundi(value * 100)) + "%"
+
+
+func _on_speed_slider_value_changed(value: float) -> void:
+	$SimulationTimer.wait_time = 1.0 /value
+	speed_label.text = "Speed: " + str(value) + " gen/s"
+	
+### make the sliders work in the actual game
+
+func setup_sliders() -> void:
+	density_slider.set_value_no_signal(initial_density)
+	speed_slider.set_value_no_signal(1.0 / $SimulationTimer.wait_time)
+	
+	density_label.text = "Initial Density: " + str(roundi(initial_density * 100)) + "%"
+	speed_label.text = "Speed: " + str(speed_slider.value) + " gen/s"
